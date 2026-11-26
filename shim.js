@@ -1,6 +1,6 @@
 // Fala, Chagas! — site chagasbola.com.br: liga as telas ao servidor do gabinete (Google Apps Script).
 (function () {
-  const API = '__API_URL__';
+  const API = 'https://script.google.com/macros/s/AKfycbzRCewgxnj8nCQWzKJyuKfiFLtISK5BN_W6SGqjnEvEH3hrvnQVbx8XHoZpylPnqjJTxg/exec';
   const origFetch = window.fetch.bind(window);
   window.fetch = async (input, opt = {}) => {
     const url = typeof input === 'string' ? input : input.url;
