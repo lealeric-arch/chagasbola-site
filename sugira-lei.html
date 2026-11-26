@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<script src="/shim.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sugira uma lei — Fala, Chagas!</title>
+<meta name="description" content="Envie sua ideia de lei para o vereador Chagas Bola estudar e transformar em projeto.">
+<meta name="theme-color" content="#0d2158">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="topo">
+  <div class="wrap">
+    <a class="marca" href="/">
+      <div class="selo">CB</div>
+      <div>
+        <div class="eyebrow">Gabinete do vereador</div>
+        <h1>Chagas Bola</h1>
+        <div class="lema">Lutando pela Ordem do Rio</div>
+      </div>
+    </a>
+    <nav>
+      <a href="/">Início</a>
+      <a href="/consulta">Consultar protocolo</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="intro">
+    <p class="voltar"><a href="/">← Todos os canais</a></p>
+    <h2>Sugira uma lei</h2>
+    <p>Você não precisa escrever o projeto: conte a ideia, o problema que ela resolve e onde. A equipe técnica do gabinete estuda a viabilidade e, se der, o vereador apresenta o projeto de lei na Câmara.</p>
+  </div>
+  <div class="aviso"><strong>Quer apresentar um projeto de lei você mesmo?</strong> A Lei Orgânica do Rio permite o projeto de iniciativa popular, assinado por 5% dos eleitores da cidade. <a href="/iniciativa-popular">Veja como funciona</a> e proponha a sua com o apoio do gabinete.</div>
+
+  <form id="form" class="card" data-tipo="sugestao_lei" novalidate>
+    <div class="campo"><span id="lblAssunto" style="font-weight:600;font-size:.95rem">Assunto</span><div class="pilulas" id="assuntos" role="radiogroup" aria-labelledby="lblAssunto"></div></div>
+    <div class="campo"><label for="titulo">Título da ideia</label><input id="titulo" name="titulo" required maxlength="140" placeholder="Ex.: Academias ao ar livre em todas as praças de Jacarepaguá"></div>
+    <div class="campo"><label for="texto">Explique a sua ideia</label><textarea id="texto" name="texto" required maxlength="4000" placeholder="Qual problema ela resolve? Quem é beneficiado? Já existe algo parecido em outra cidade?"></textarea></div>
+    <div class="linha2">
+      <div class="campo"><label for="tipo_pessoa">Você está enviando como</label><select id="tipo_pessoa" name="tipo_pessoa"><option>Pessoa Física</option><option>Pessoa Jurídica</option></select></div>
+      <div class="campo"><label for="entidade">Entidade <span class="dica">(associação, empresa — opcional)</span></label><input id="entidade" name="entidade" maxlength="140"></div>
+    </div>
+    <div class="linha2">
+      <div class="campo"><label for="nascimento">Data de nascimento <span class="dica">(opcional)</span></label><input id="nascimento" name="nascimento" type="date"></div>
+      <div class="campo"><label for="cep">CEP <span class="dica">(opcional)</span></label><input id="cep" name="cep" inputmode="numeric" maxlength="9" placeholder="00000000"></div>
+    </div>
+    <div class="campo"><label for="endereco">Endereço <span class="dica">(opcional)</span></label><input id="endereco" name="endereco" autocomplete="street-address" maxlength="200"></div>
+
+    <div class="linha2">
+      <div class="campo"><label for="nome">Seu nome</label><input id="nome" name="nome" autocomplete="name" required maxlength="120" placeholder="Nome completo"></div>
+      <div class="campo"><label for="telefone">WhatsApp / telefone</label><input id="telefone" name="telefone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="(21) 99999-9999"></div>
+    </div>
+    <div class="linha2">
+      <div class="campo"><label for="email">E-mail <span class="dica">(opcional)</span></label><input id="email" name="email" type="email" autocomplete="email" maxlength="120" placeholder="voce@exemplo.com"></div>
+      <div class="campo"><label for="bairro">Bairro</label><select id="bairro" name="bairro" ><option value="">Selecione…</option></select></div>
+    </div>
+    <label class="check" style="margin-bottom:16px"><input type="checkbox" id="aceite" required> Autorizo o gabinete a usar meus dados apenas para tratar este pedido (LGPD).</label>
+    <div id="erro" class="erro" hidden></div>
+    <button class="btn block" type="submit">Enviar sugestão de lei</button>
+  </form>
+
+  <section id="ok" class="card sucesso" hidden>
+    <h2>Sugestão recebida!</h2>
+    <p>Guarde o seu número de protocolo:</p>
+    <div class="protocolo" id="protocolo"></div>
+    <p class="copiar"><button type="button" class="btn leve" id="btnCopiar">Copiar protocolo</button></p>
+    <p>Se a sua ideia virar projeto de lei, o número do projeto aparece na consulta do protocolo.</p>
+    <div class="acoes" style="justify-content:center">
+      <a class="btn" id="linkConsulta" href="/consulta">Acompanhar</a>
+      <a class="btn sec" href="/">Voltar ao início</a>
+    </div>
+  </section>
+
+  <p class="rodape">Canal oficial de atendimento à população · Gabinete do vereador Chagas Bola (PL) · Câmara Municipal do Rio de Janeiro</p>
+</main>
+<script src="/canais.js"></script>
+</body>
+</html>

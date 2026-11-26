@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<script src="/shim.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fale com o Chagas — Fala, Chagas!</title>
+<meta name="description" content="Mande sugestão, elogio, crítica, reclamação ou pedido de informação para o vereador Chagas Bola.">
+<meta name="theme-color" content="#0d2158">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="topo">
+  <div class="wrap">
+    <a class="marca" href="/">
+      <div class="selo">CB</div>
+      <div>
+        <div class="eyebrow">Gabinete do vereador</div>
+        <h1>Chagas Bola</h1>
+        <div class="lema">Lutando pela Ordem do Rio</div>
+      </div>
+    </a>
+    <nav>
+      <a href="/">Início</a>
+      <a href="/consulta">Consultar protocolo</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="intro">
+    <p class="voltar"><a href="/">← Todos os canais</a></p>
+    <h2>Fale com o Chagas</h2>
+    <p>Sugestão, elogio, crítica, reclamação ou pedido de informação: sua mensagem vai direto para a equipe do vereador, que responde pelo canal que você escolher.</p>
+  </div>
+
+  <form id="form" class="card" data-tipo="mensagem" novalidate>
+    <div class="campo"><span id="lblAssunto" style="font-weight:600;font-size:.95rem">Assunto</span><div class="pilulas" id="assuntos" role="radiogroup" aria-labelledby="lblAssunto"></div></div>
+    <div class="campo"><label for="texto">Sua mensagem</label><textarea id="texto" name="texto" required maxlength="4000" placeholder="Escreva aqui o que você quer dizer ao vereador."></textarea></div>
+    <div class="campo"><span style="font-weight:600;font-size:.95rem" id="lblResp">Como prefere receber a resposta?</span>
+      <div class="pilulas" role="radiogroup" aria-labelledby="lblResp">
+        <label><input type="radio" name="resposta_por" value="WhatsApp" checked><span>WhatsApp</span></label>
+        <label><input type="radio" name="resposta_por" value="Ligação"><span>Ligação</span></label>
+        <label><input type="radio" name="resposta_por" value="E-mail"><span>E-mail</span></label>
+      </div></div>
+
+    <div class="linha2">
+      <div class="campo"><label for="nome">Seu nome</label><input id="nome" name="nome" autocomplete="name" required maxlength="120" placeholder="Nome completo"></div>
+      <div class="campo"><label for="telefone">WhatsApp / telefone</label><input id="telefone" name="telefone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="(21) 99999-9999"></div>
+    </div>
+    <div class="linha2">
+      <div class="campo"><label for="email">E-mail <span class="dica">(opcional)</span></label><input id="email" name="email" type="email" autocomplete="email" maxlength="120" placeholder="voce@exemplo.com"></div>
+      <div class="campo"><label for="bairro">Bairro</label><select id="bairro" name="bairro" required><option value="">Selecione…</option></select></div>
+    </div>
+    <label class="check" style="margin-bottom:16px"><input type="checkbox" id="aceite" required> Autorizo o gabinete a usar meus dados apenas para tratar este pedido (LGPD).</label>
+    <div id="erro" class="erro" hidden></div>
+    <button class="btn block" type="submit">Enviar mensagem</button>
+  </form>
+
+  <section id="ok" class="card sucesso" hidden>
+    <h2>Mensagem enviada!</h2>
+    <p>Guarde o seu número de protocolo:</p>
+    <div class="protocolo" id="protocolo"></div>
+    <p class="copiar"><button type="button" class="btn leve" id="btnCopiar">Copiar protocolo</button></p>
+    <p>A equipe do gabinete vai ler e responder. Você também pode acompanhar pelo protocolo.</p>
+    <div class="acoes" style="justify-content:center">
+      <a class="btn" id="linkConsulta" href="/consulta">Acompanhar</a>
+      <a class="btn sec" href="/">Voltar ao início</a>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:16px" hidden>
+    <h3>Outros contatos do gabinete</h3>
+    <div class="contato" id="contato" style="margin-top:8px"></div>
+  </section>
+
+  <p class="rodape">Canal oficial de atendimento à população · Gabinete do vereador Chagas Bola (PL) · Câmara Municipal do Rio de Janeiro</p>
+</main>
+<script src="/canais.js"></script>
+</body>
+</html>

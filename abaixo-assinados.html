@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<script src="/shim.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Abaixo-assinados — Fala, Chagas!</title>
+<meta name="description" content="Apoie os abaixo-assinados do gabinete do vereador Chagas Bola.">
+<meta name="theme-color" content="#0d2158">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="topo">
+  <div class="wrap">
+    <a class="marca" href="/">
+      <div class="selo">CB</div>
+      <div>
+        <div class="eyebrow">Gabinete do vereador</div>
+        <h1>Chagas Bola</h1>
+        <div class="lema">Lutando pela Ordem do Rio</div>
+      </div>
+    </a>
+    <nav>
+      <a href="/">Início</a>
+      <a href="/consulta">Consultar protocolo</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="intro">
+    <p class="voltar"><a href="/">← Todos os canais</a></p>
+    <h2>Abaixo-assinados</h2>
+    <p>Causas que o gabinete está levando à Câmara e à Prefeitura. Cada apoio mostra a força do pedido. Um apoio por telefone em cada abaixo-assinado.</p>
+  </div>
+  <div class="aviso">Estes apoios são uma manifestação política para fortalecer o pedido do vereador. Um <strong>projeto de lei de iniciativa popular</strong> oficial exige assinaturas de 5% dos eleitores, com título de eleitor, conforme a Lei Orgânica do Município — <a href="https://www.camara.rio/cidadania-ativa/projeto-de-lei-de-iniciativa-popular/a-participacao-da-sociedade-na-elaboracao-das-leis" target="_blank" rel="noopener">veja as regras na Câmara</a>.</div>
+  <div id="lista"><div class="card vazio">Carregando abaixo-assinados…</div></div>
+  <p class="rodape">Canal oficial de atendimento à população · Gabinete do vereador Chagas Bola (PL) · Câmara Municipal do Rio de Janeiro</p>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmtN = n => n.toLocaleString('pt-BR');
+let bairros = [];
+async function carregar() {
+  const [cfg, camps] = await Promise.all([fetch('/api/config').then(r => r.json()), fetch('/api/campanhas').then(r => r.json())]);
+  bairros = cfg.bairros;
+  if (!camps.length) { $('#lista').innerHTML = '<div class="card vazio">Nenhum abaixo-assinado aberto no momento. Tem uma causa para o bairro? <a href="/fale">Fale com o Chagas</a>.</div>'; return; }
+  $('#lista').innerHTML = camps.map(c => `<article class="card campanha" data-id="${c.id}">
+    <h3>${esc(c.titulo)}</h3>
+    <p>${esc(c.descricao)}</p>
+    <div class="progresso" role="progressbar" aria-valuemin="0" aria-valuemax="${c.meta}" aria-valuenow="${c.apoios}"><i style="width:${Math.min(100, c.apoios / c.meta * 100)}%"></i></div>
+    <div class="progresso-legenda"><span><strong class="n">${fmtN(c.apoios)}</strong> apoios</span><span>meta: ${fmtN(c.meta)}</span></div>
+    <button type="button" class="btn apoiar">Apoiar esta causa</button>
+    <form class="apoio-form" hidden novalidate>
+      <div class="linha2">
+        <div class="campo"><label for="nome${c.id}">Seu nome</label><input id="nome${c.id}" name="nome" autocomplete="name" required maxlength="120"></div>
+        <div class="campo"><label for="tel${c.id}">WhatsApp / telefone</label><input id="tel${c.id}" name="telefone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="(21) 99999-9999"></div>
+      </div>
+      <div class="linha2">
+        <div class="campo"><label for="bairro${c.id}">Bairro</label><select id="bairro${c.id}" name="bairro" required><option value="">Selecione…</option>${bairros.map(b => `<option>${esc(b)}</option>`).join('')}</select></div>
+        <div class="campo"><label for="email${c.id}">E-mail <span class="dica">(opcional)</span></label><input id="email${c.id}" name="email" type="email" maxlength="120"></div>
+      </div>
+      <label class="check" style="margin-bottom:12px"><input type="checkbox" name="aceite" required> Autorizo o gabinete a usar meus dados para esta causa (LGPD).</label>
+      <div class="erro" hidden></div>
+      <button class="btn block" type="submit">Confirmar meu apoio</button>
+    </form>
+    <div class="aviso obrigado" hidden><strong>Obrigado pelo apoio!</strong> Compartilhe com os vizinhos para a causa ganhar força.</div>
+  </article>`).join('');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.apoiar'); if (!b) return;
+  const art = b.closest('.campanha'); b.hidden = true; art.querySelector('form').hidden = false; art.querySelector('input').focus();
+});
+document.addEventListener('input', e => {
+  if (e.target.name !== 'telefone') return;
+  let v = e.target.value.replace(/\D/g, '').slice(0, 11);
+  if (v.length > 6) v = `(${v.slice(0, 2)}) ${v.slice(2, v.length > 10 ? 7 : 6)}-${v.slice(v.length > 10 ? 7 : 6)}`; else if (v.length > 2) v = `(${v.slice(0, 2)}) ${v.slice(2)}`;
+  e.target.value = v;
+});
+document.addEventListener('submit', async e => {
+  const f = e.target.closest('.apoio-form'); if (!f) return; e.preventDefault();
+  const art = f.closest('.campanha'); const erro = f.querySelector('.erro'); erro.hidden = true;
+  if (!f.aceite.checked) { erro.textContent = 'Marque a autorização para confirmar o apoio.'; erro.hidden = false; return; }
+  const btn = f.querySelector('button[type=submit]'); btn.disabled = true;
+  try {
+    const r = await fetch(`/api/campanhas/${art.dataset.id}/apoio`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(f))) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.erro || 'Não foi possível registrar o apoio.');
+    art.querySelector('.n').textContent = fmtN(j.apoios);
+    const meta = +art.querySelector('[role=progressbar]').getAttribute('aria-valuemax');
+    art.querySelector('.progresso i').style.width = Math.min(100, j.apoios / meta * 100) + '%';
+    f.hidden = true; art.querySelector('.obrigado').hidden = false;
+  } catch (err) { erro.textContent = err.message; erro.hidden = false; } finally { btn.disabled = false; }
+});
+carregar();
+</script>
+</body>
+</html>

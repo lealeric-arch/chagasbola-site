@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<script src="/shim.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agende um encontro — Fala, Chagas!</title>
+<meta name="description" content="Peça uma reunião no gabinete, uma visita do vereador Chagas Bola ao seu bairro ou convide para um evento.">
+<meta name="theme-color" content="#0d2158">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="topo">
+  <div class="wrap">
+    <a class="marca" href="/">
+      <div class="selo">CB</div>
+      <div>
+        <div class="eyebrow">Gabinete do vereador</div>
+        <h1>Chagas Bola</h1>
+        <div class="lema">Lutando pela Ordem do Rio</div>
+      </div>
+    </a>
+    <nav>
+      <a href="/">Início</a>
+      <a href="/consulta">Consultar protocolo</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="intro">
+    <p class="voltar"><a href="/">← Todos os canais</a></p>
+    <h2>Agende um encontro</h2>
+    <p>Peça uma reunião no gabinete, chame o vereador para conversar com os moradores do seu bairro ou convide para um evento da sua associação. A equipe confirma data e horário com você.</p>
+  </div>
+
+  <form id="form" class="card" data-tipo="agenda" novalidate>
+    <div class="campo"><span id="lblAssunto" style="font-weight:600;font-size:.95rem">Assunto</span><div class="pilulas" id="assuntos" role="radiogroup" aria-labelledby="lblAssunto"></div></div>
+    <div class="linha2">
+      <div class="campo"><label for="data_preferida">Data de preferência</label><input id="data_preferida" name="data_preferida" type="date" required></div>
+      <div class="campo"><label for="periodo">Período</label><select id="periodo" name="periodo"><option>Qualquer horário</option><option>Manhã</option><option>Tarde</option><option>Noite</option></select></div>
+    </div>
+    <div class="linha2">
+      <div class="campo"><label for="participantes">Quantas pessoas devem participar?</label><input id="participantes" name="participantes" type="number" min="1" max="5000" value="1" inputmode="numeric"></div>
+      <div class="campo"><label for="entidade">Associação / entidade <span class="dica">(opcional)</span></label><input id="entidade" name="entidade" maxlength="140"></div>
+    </div>
+    <div class="campo"><label for="local">Local proposto <span class="dica">(se for no bairro)</span></label><input id="local" name="local" maxlength="200" placeholder="Ex.: Sede da associação de moradores, Rua..."></div>
+    <div class="campo"><label for="texto">Qual é a pauta?</label><textarea id="texto" name="texto" required maxlength="4000" placeholder="O que vocês querem conversar com o vereador?"></textarea></div>
+
+    <div class="linha2">
+      <div class="campo"><label for="nome">Seu nome</label><input id="nome" name="nome" autocomplete="name" required maxlength="120" placeholder="Nome completo"></div>
+      <div class="campo"><label for="telefone">WhatsApp / telefone</label><input id="telefone" name="telefone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="(21) 99999-9999"></div>
+    </div>
+    <div class="linha2">
+      <div class="campo"><label for="email">E-mail <span class="dica">(opcional)</span></label><input id="email" name="email" type="email" autocomplete="email" maxlength="120" placeholder="voce@exemplo.com"></div>
+      <div class="campo"><label for="bairro">Bairro</label><select id="bairro" name="bairro" required><option value="">Selecione…</option></select></div>
+    </div>
+    <label class="check" style="margin-bottom:16px"><input type="checkbox" id="aceite" required> Autorizo o gabinete a usar meus dados apenas para tratar este pedido (LGPD).</label>
+    <div id="erro" class="erro" hidden></div>
+    <button class="btn block" type="submit">Pedir encontro</button>
+  </form>
+
+  <section id="ok" class="card sucesso" hidden>
+    <h2>Pedido enviado!</h2>
+    <p>Guarde o seu número de protocolo:</p>
+    <div class="protocolo" id="protocolo"></div>
+    <p class="copiar"><button type="button" class="btn leve" id="btnCopiar">Copiar protocolo</button></p>
+    <p>A equipe do gabinete vai entrar em contato para confirmar data, horário e local.</p>
+    <div class="acoes" style="justify-content:center">
+      <a class="btn" id="linkConsulta" href="/consulta">Acompanhar</a>
+      <a class="btn sec" href="/">Voltar ao início</a>
+    </div>
+  </section>
+
+  <p class="rodape">Canal oficial de atendimento à população · Gabinete do vereador Chagas Bola (PL) · Câmara Municipal do Rio de Janeiro</p>
+</main>
+<script src="/canais.js"></script>
+</body>
+</html>

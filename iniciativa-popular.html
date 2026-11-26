@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<script src="/shim.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lei de iniciativa popular — Fala, Chagas!</title>
+<meta name="description" content="Entenda como a população pode apresentar um projeto de lei na Câmara do Rio e proponha o seu com o apoio do gabinete do vereador Chagas Bola.">
+<meta name="theme-color" content="#0d2158">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="topo">
+  <div class="wrap">
+    <a class="marca" href="/">
+      <div class="selo">CB</div>
+      <div>
+        <div class="eyebrow">Gabinete do vereador</div>
+        <h1>Chagas Bola</h1>
+        <div class="lema">Lutando pela Ordem do Rio</div>
+      </div>
+    </a>
+    <nav>
+      <a href="/">Início</a>
+      <a href="/consulta">Consultar protocolo</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="intro">
+    <p class="voltar"><a href="/">← Todos os canais</a></p>
+    <h2>Lei de iniciativa popular</h2>
+    <p>A Lei Orgânica do Rio garante que a própria população apresente projetos de lei à Câmara. O gabinete do Chagas ajuda a transformar a sua causa em proposta e a organizar a coleta de assinaturas.</p>
+  </div>
+
+  <section class="card passos">
+    <h3>Como funciona</h3>
+    <ol class="lista-passos">
+      <li><strong>Assinaturas.</strong> Um projeto de lei popular precisa de 5% do eleitorado da cidade (cerca de <strong>242.594 assinaturas</strong>, pela eleição de 2020). Para mudar a Lei Orgânica, 0,3% (cerca de <strong>14.555</strong>).</li>
+      <li><strong>Dados de cada eleitor.</strong> Nome completo e legível, documento de identidade e título de eleitor com zona e seção, em formulário impresso.</li>
+      <li><strong>Texto no verso.</strong> Cada folha traz no verso o texto completo do projeto e quem são os responsáveis pela proposta.</li>
+      <li><strong>Entrega.</strong> As folhas são protocoladas na Secretaria-Geral da Mesa Diretora da Câmara.</li>
+      <li><strong>Defesa na tribuna.</strong> Durante a votação, um dos signatários tem direito de falar na tribuna da Câmara para defender o projeto.</li>
+    </ol>
+    <p class="dica" style="margin-top:8px">Também vale para emendas e substitutivos a projetos que já estão tramitando, com o mesmo número mínimo de assinaturas. Fonte: <a href="https://camara.rio/cidadania-ativa/projeto-de-lei-de-iniciativa-popular/a-participacao-da-sociedade-na-elaboracao-das-leis" target="_blank" rel="noopener">Câmara Municipal do Rio</a>.</p>
+  </section>
+
+  <div class="aviso"><strong>Caminho mais rápido:</strong> se a sua ideia não precisa de assinaturas, <a href="/sugira-lei">sugira a lei ao vereador</a> e ele mesmo pode apresentar o projeto. Para mostrar força popular a uma causa, apoie um <a href="/abaixo-assinados">abaixo-assinado</a>.</div>
+
+  <form id="form" class="card" data-tipo="iniciativa" novalidate>
+    <h3 style="margin-bottom:10px">Quero propor uma lei popular</h3>
+    <div class="campo"><span id="lblAssunto" style="font-weight:600;font-size:.95rem">Tipo de proposta</span><div class="pilulas" id="assuntos" role="radiogroup" aria-labelledby="lblAssunto"></div></div>
+    <div class="campo"><label for="titulo">Nome da causa</label><input id="titulo" name="titulo" required maxlength="140" placeholder="Ex.: Iluminação de LED em todas as vielas da cidade"></div>
+    <div class="campo"><label for="texto">O que a lei deve garantir</label><textarea id="texto" name="texto" required maxlength="4000" placeholder="Explique o problema, a solução e quem é beneficiado."></textarea></div>
+    <div class="linha2">
+      <div class="campo"><label for="entidade">Grupo ou entidade <span class="dica">(opcional)</span></label><input id="entidade" name="entidade" maxlength="140" placeholder="Associação, coletivo, igreja, clube…"></div>
+      <div class="campo"><label for="apoiadores">Quantas pessoas já apoiam? <span class="dica">(estimativa)</span></label><input id="apoiadores" name="apoiadores" type="number" min="0" max="10000000" inputmode="numeric" placeholder="0"></div>
+    </div>
+    <div class="linha2">
+      <div class="campo"><label for="nome">Seu nome</label><input id="nome" name="nome" autocomplete="name" required maxlength="120" placeholder="Nome completo"></div>
+      <div class="campo"><label for="telefone">WhatsApp / telefone</label><input id="telefone" name="telefone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="(21) 99999-9999"></div>
+    </div>
+    <div class="linha2">
+      <div class="campo"><label for="email">E-mail <span class="dica">(opcional)</span></label><input id="email" name="email" type="email" autocomplete="email" maxlength="120" placeholder="voce@exemplo.com"></div>
+      <div class="campo"><label for="bairro">Bairro</label><select id="bairro" name="bairro"><option value="">Selecione…</option></select></div>
+    </div>
+    <label class="check" style="margin-bottom:16px"><input type="checkbox" id="aceite" required> Autorizo o gabinete a usar meus dados apenas para tratar este pedido (LGPD).</label>
+    <div id="erro" class="erro" hidden></div>
+    <button class="btn block" type="submit">Enviar proposta ao gabinete</button>
+  </form>
+
+  <section id="ok" class="card sucesso" hidden>
+    <h2>Proposta recebida!</h2>
+    <p>Guarde o seu número de protocolo:</p>
+    <div class="protocolo" id="protocolo"></div>
+    <p class="copiar"><button type="button" class="btn leve" id="btnCopiar">Copiar protocolo</button></p>
+    <p>A equipe do gabinete vai estudar a proposta e falar com você sobre os próximos passos da coleta de assinaturas.</p>
+    <div class="acoes" style="justify-content:center">
+      <a class="btn" id="linkConsulta" href="/consulta">Acompanhar</a>
+      <a class="btn sec" href="/">Voltar ao início</a>
+    </div>
+  </section>
+
+  <p class="rodape">Canal oficial de atendimento à população · Gabinete do vereador Chagas Bola (PL) · Câmara Municipal do Rio de Janeiro</p>
+</main>
+<script src="/canais.js"></script>
+</body>
+</html>

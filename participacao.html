@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<script src="/shim.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Participação — Painel do gabinete</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d2158">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="topo">
+  <div class="wrap largo">
+    <a class="marca" href="/painel">
+      <div class="selo">CB</div>
+      <div>
+        <div class="eyebrow">Painel do gabinete</div>
+        <h1>Gabinete digital</h1>
+        <div class="lema">Vereador Chagas Bola</div>
+      </div>
+    </a>
+    <nav id="navAuth" hidden>
+      <a href="/" target="_blank">Site público</a>
+      <a href="#" id="sair">Sair</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap largo">
+  <form id="login" class="card login" hidden>
+    <h2>Acesso restrito</h2>
+    <p style="color:var(--muted)">Somente a equipe do gabinete.</p>
+    <div class="campo"><label for="autor">Seu nome (aparece no histórico)</label><input id="autor" placeholder="Ex.: Ana — assessoria"></div>
+    <div class="campo"><label for="senha">Senha do painel</label><input id="senha" type="password" autocomplete="current-password" required></div>
+    <div id="loginErro" class="erro" hidden></div>
+    <button class="btn block" type="submit">Entrar</button>
+  </form>
+
+  <div id="painel" class="painel-grid" hidden>
+    <nav class="abas" id="abas" aria-label="Seções do painel">
+      <a href="/painel">Demandas</a>
+      <a href="#mensagem" data-aba="mensagem">Mensagens <span class="badge" data-badge="mensagem" hidden></span></a>
+      <a href="#sugestao_lei" data-aba="sugestao_lei">Sugestões de lei <span class="badge" data-badge="sugestao_lei" hidden></span></a>
+      <a href="#agenda" data-aba="agenda">Agenda <span class="badge" data-badge="agenda" hidden></span></a>
+      <a href="#consumidor" data-aba="consumidor">Consumidor <span class="badge" data-badge="consumidor" hidden></span></a>
+      <a href="#iniciativa" data-aba="iniciativa">Leis populares <span class="badge" data-badge="iniciativa" hidden></span></a>
+      <a href="#campanhas" data-aba="campanhas">Abaixo-assinados</a>
+    </nav>
+
+    <!-- Lista de manifestações -->
+    <div class="card" id="vLista">
+      <h3 id="tLista" style="margin-bottom:12px"></h3>
+      <div class="filtros">
+        <input type="search" id="fQ" placeholder="Buscar por protocolo, nome, telefone, texto…">
+        <select id="fStatus"><option value="">Todas as situações</option></select>
+        <button class="btn leve" id="fLimpar" type="button">Limpar</button>
+      </div>
+      <div class="tabela-wrap" style="margin-top:14px">
+        <table>
+          <thead><tr><th>Protocolo</th><th>Recebida</th><th>Situação</th><th>Assunto</th><th>Conteúdo</th><th>Cidadão</th><th>Bairro</th><th>Resp.</th></tr></thead>
+          <tbody id="lista"></tbody>
+        </table>
+        <div class="vazio" id="vazio" hidden>Nada por aqui com esses filtros.</div>
+      </div>
+    </div>
+
+    <!-- Abaixo-assinados -->
+    <div id="vCamp" hidden>
+      <form class="card" id="novaCamp" novalidate>
+        <h3>Novo abaixo-assinado</h3>
+        <div class="campo" style="margin-top:10px"><label for="cTitulo">Título</label><input id="cTitulo" maxlength="140" placeholder="Ex.: Segurança Presente em toda Jacarepaguá"></div>
+        <div class="campo"><label for="cDesc">Descrição (o que se pede e por quê)</label><textarea id="cDesc" maxlength="4000"></textarea></div>
+        <div class="linha2">
+          <div class="campo"><label for="cMeta">Meta de apoios</label><input id="cMeta" type="number" min="1" value="1000"></div>
+        </div>
+        <div class="erro" id="cErro" hidden></div>
+        <button class="btn" type="submit">Publicar abaixo-assinado</button>
+      </form>
+      <div id="camps" style="margin-top:14px"></div>
+    </div>
+  </div>
+</main>
+
+<div class="gaveta-fundo" id="fundo"></div>
+<aside class="gaveta" id="gaveta" aria-label="Detalhe">
+  <div class="cab">
+    <div><h2 id="dProto"></h2><div style="margin-top:4px"><span class="chip" id="dStatus"></span></div></div>
+    <button class="btn leve fechar" id="fechar" type="button">Fechar</button>
+  </div>
+  <dl class="dl" id="dDados"></dl>
+  <h3 id="dTitTexto">Mensagem</h3>
+  <div class="descricao" id="dTexto"></div>
+
+  <h3 style="margin-top:20px">Tratamento</h3>
+  <div class="linha2" style="margin-top:8px">
+    <div class="campo"><label for="eStatus">Situação</label><select id="eStatus"></select></div>
+    <div class="campo"><label for="eResp">Responsável no gabinete</label><input id="eResp" placeholder="Nome do assessor"></div>
+  </div>
+  <div class="campo"><label for="eNota">Anotação ou resposta</label><textarea id="eNota" style="min-height:90px" placeholder="Registre o contato feito, a resposta enviada, a data confirmada…"></textarea>
+    <label class="check"><input type="checkbox" id="eNotaPub"> Visível para o cidadão na consulta do protocolo</label></div>
+  <div class="acoes">
+    <button class="btn" id="salvar" type="button">Salvar</button>
+    <a class="btn zap" id="zap" target="_blank" rel="noopener">WhatsApp do cidadão</a>
+    <button class="btn leve" id="excluir" type="button">Excluir</button>
+  </div>
+  <h3 style="margin-top:22px">Histórico</h3>
+  <ul class="timeline hist" id="dHist"></ul>
+</aside>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = iso => new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+const fmtDia = d => d ? d.split('-').reverse().join('/') : '';
+const chip = s => `<span class="chip" data-s="${esc(s)}">${esc(s)}</span>`;
+const fmtTel = t => String(t).replace(/^(\d{2})(\d{4,5})(\d{4})$/, '($1) $2-$3');
+let cfg, aba = 'mensagem', atual = null;
+const TITULOS = { mensagem: 'Mensagens — Fale com o Chagas', sugestao_lei: 'Sugestões de lei', agenda: 'Pedidos de encontro', consumidor: 'Reclamações de consumidor', iniciativa: 'Propostas de lei de iniciativa popular' };
+const ROTULOS = { titulo: 'Título da ideia', tipo_pessoa: 'Enviado como', entidade: 'Entidade', nascimento: 'Nascimento', cep: 'CEP', endereco: 'Endereço',
+  data_preferida: 'Data preferida', periodo: 'Período', participantes: 'Participantes', local: 'Local proposto', resposta_por: 'Responder por', empresa: 'Empresa', protocolo_empresa: 'Protocolo na empresa', data_ocorrido: 'Desde', apoiadores: 'Apoiadores (estimativa)' };
+
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 2200); }
+async function api(url, opt = {}) {
+  const r = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...opt });
+  if (r.status === 401) { mostrarLogin(); throw new Error('Sessão expirada'); }
+  const j = await r.json(); if (!r.ok) throw new Error(j.erro || 'Erro'); return j;
+}
+function mostrarLogin() { $('#login').hidden = false; $('#painel').hidden = true; $('#navAuth').hidden = true; }
+function mostrarPainel() { $('#login').hidden = true; $('#painel').hidden = false; $('#navAuth').hidden = false; trocarAba(); }
+
+async function init() {
+  cfg = await (await fetch('/api/config')).json();
+  try { $('#autor').value = localStorage.getItem('cb_autor') || ''; } catch (e) {}
+  const me = await (await fetch('/api/me')).json();
+  me.autenticado ? mostrarPainel() : mostrarLogin();
+}
+$('#login').addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    try { localStorage.setItem('cb_autor', $('#autor').value.trim()); } catch (e) {}
+    await api('/api/login', { method: 'POST', body: JSON.stringify({ senha: $('#senha').value }) });
+    $('#senha').value = ''; mostrarPainel();
+  } catch (err) { $('#loginErro').textContent = err.message; $('#loginErro').hidden = false; }
+});
+$('#sair').addEventListener('click', async e => { e.preventDefault(); await fetch('/api/logout', { method: 'POST' }); mostrarLogin(); });
+
+window.addEventListener('hashchange', trocarAba);
+function trocarAba() {
+  const h = location.hash.slice(1);
+  aba = ['mensagem', 'sugestao_lei', 'agenda', 'consumidor', 'iniciativa', 'campanhas'].includes(h) ? h : 'mensagem';
+  document.querySelectorAll('#abas a[data-aba]').forEach(a => a.classList.toggle('ativa', a.dataset.aba === aba));
+  $('#vLista').hidden = aba === 'campanhas'; $('#vCamp').hidden = aba !== 'campanhas';
+  badges();
+  if (aba === 'campanhas') return carregarCampanhas();
+  $('#tLista').textContent = TITULOS[aba];
+  $('#fStatus').innerHTML = '<option value="">Todas as situações</option>' + cfg.canais[aba].status.map(s => `<option>${esc(s)}</option>`).join('');
+  listar();
+}
+async function badges() {
+  const s = await api('/api/admin/participacao/stats');
+  document.querySelectorAll('[data-badge]').forEach(b => {
+    const n = s.porTipo.find(x => x.tipo === b.dataset.badge)?.abertas || 0;
+    b.textContent = n; b.hidden = !n;
+  });
+}
+
+async function listar() {
+  const p = new URLSearchParams({ tipo: aba });
+  if ($('#fQ').value) p.set('q', $('#fQ').value);
+  if ($('#fStatus').value) p.set('status', $('#fStatus').value);
+  const rows = await api('/api/admin/manifestacoes?' + p);
+  $('#vazio').hidden = rows.length > 0;
+  $('#lista').innerHTML = rows.map(r => {
+    const conteudo = (aba === 'sugestao_lei' || aba === 'iniciativa' || aba === 'consumidor') ? `<strong>${esc(r.extras.titulo)}</strong><span class="resumo">${esc(r.resumo)}</span>`
+      : aba === 'agenda' ? `<strong>${fmtDia(r.extras.data_preferida)} · ${esc(r.extras.periodo)}</strong><span class="resumo">${esc(r.resumo)}</span>`
+      : `<span class="resumo" style="color:var(--fg)">${esc(r.resumo)}</span>`;
+    return `<tr data-id="${r.id}"><td class="proto">${esc(r.protocolo)}</td><td style="white-space:nowrap">${fmt(r.criado_em)}</td>
+      <td>${chip(r.status)}</td><td>${esc(r.assunto)}</td><td>${conteudo}</td><td>${esc(r.nome)}</td><td>${esc(r.bairro || '—')}</td><td>${esc(r.responsavel || '—')}</td></tr>`;
+  }).join('');
+}
+let deb; $('#fQ').addEventListener('input', () => { clearTimeout(deb); deb = setTimeout(listar, 300); });
+$('#fStatus').addEventListener('change', listar);
+$('#fLimpar').addEventListener('click', () => { $('#fQ').value = ''; $('#fStatus').value = ''; listar(); });
+$('#lista').addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (tr) abrir(+tr.dataset.id); });
+
+async function abrir(id) {
+  const m = await api('/api/admin/manifestacoes/' + id); atual = m;
+  $('#dProto').textContent = m.protocolo;
+  $('#dStatus').outerHTML = chip(m.status).replace('<span', '<span id="dStatus"');
+  const linhas = [['Recebida', fmt(m.criado_em)], ['Assunto', m.assunto], ['Cidadão', m.nome],
+    ['Contato', `<a href="tel:+55${esc(m.telefone)}">${esc(fmtTel(m.telefone))}</a>`], ['E-mail', esc(m.email || '—')], ['Bairro', esc(m.bairro || '—')]];
+  Object.entries(m.extras).forEach(([k, v]) => { if (m.tipo === 'consumidor' && k === 'titulo') return; if (v !== '' && v != null && ROTULOS[k]) linhas.push([ROTULOS[k], esc(k === 'data_preferida' || k === 'nascimento' || k === 'data_ocorrido' ? fmtDia(v) : v)]); });
+  $('#dDados').innerHTML = linhas.map(([k, v]) => `<dt>${k}</dt><dd>${k === 'Assunto' || k === 'Cidadão' || k === 'Recebida' ? esc(v) : v}</dd>`).join('');
+  $('#dTitTexto').textContent = m.tipo === 'sugestao_lei' || m.tipo === 'iniciativa' ? 'A proposta' : m.tipo === 'agenda' ? 'Pauta' : m.tipo === 'consumidor' ? 'O problema' : 'Mensagem';
+  $('#dTexto').textContent = m.texto;
+  $('#eStatus').innerHTML = cfg.canais[m.tipo].status.map(s => `<option>${esc(s)}</option>`).join(''); $('#eStatus').value = m.status;
+  $('#eResp').value = m.responsavel || ''; $('#eNota').value = ''; $('#eNotaPub').checked = m.tipo !== 'agenda';
+  $('#zap').href = `https://wa.me/55${m.telefone}?text=${encodeURIComponent(`Olá, ${m.nome.split(' ')[0]}! Aqui é do gabinete do vereador Chagas Bola, sobre o seu protocolo ${m.protocolo}.`)}`;
+  $('#dHist').innerHTML = m.historico.map(h => `<li class="${h.publico ? '' : 'interno'}"><div class="data">${fmt(h.data)} · <span class="autor">${esc(h.autor)}</span>${h.publico ? '' : '<span class="tag">interno</span>'}</div><div>${esc(h.texto)}</div></li>`).join('');
+  $('#gaveta').classList.add('aberta'); $('#fundo').classList.add('aberta');
+}
+function fechar() { $('#gaveta').classList.remove('aberta'); $('#fundo').classList.remove('aberta'); atual = null; }
+$('#fechar').addEventListener('click', fechar); $('#fundo').addEventListener('click', fechar);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
+$('#salvar').addEventListener('click', async () => {
+  if (!atual) return;
+  let autor = 'Gabinete'; try { autor = localStorage.getItem('cb_autor') || 'Gabinete'; } catch (e) {}
+  await api('/api/admin/manifestacoes/' + atual.id, { method: 'PATCH', body: JSON.stringify({ autor, status: $('#eStatus').value, responsavel: $('#eResp').value, nota: $('#eNota').value.trim(), nota_publica: $('#eNotaPub').checked }) });
+  toast('Salvo'); listar(); badges(); abrir(atual.id);
+});
+let confExcluir = false;
+$('#excluir').addEventListener('click', async () => {
+  if (!atual) return;
+  if (!confExcluir) { confExcluir = true; $('#excluir').textContent = 'Confirmar exclusão'; setTimeout(() => { confExcluir = false; $('#excluir').textContent = 'Excluir'; }, 4000); return; }
+  await api('/api/admin/manifestacoes/' + atual.id, { method: 'DELETE' });
+  confExcluir = false; $('#excluir').textContent = 'Excluir'; fechar(); toast('Excluído'); listar(); badges();
+});
+
+// ----- Abaixo-assinados -----
+async function carregarCampanhas() {
+  const cs = await api('/api/admin/campanhas');
+  $('#camps').innerHTML = cs.length ? cs.map(c => `<article class="card campanha" data-id="${c.id}">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h3 style="margin-right:auto">${esc(c.titulo)}</h3>${c.ativa ? chip('Confirmada').replace('>Confirmada<', '>Aberto<') : chip('Arquivada').replace('>Arquivada<', '>Encerrado<')}</div>
+    <p>${esc(c.descricao)}</p>
+    <div class="progresso"><i style="width:${Math.min(100, c.apoios / c.meta * 100)}%"></i></div>
+    <div class="progresso-legenda"><span><strong>${c.apoios.toLocaleString('pt-BR')}</strong> apoios</span><span>meta: ${c.meta.toLocaleString('pt-BR')}</span></div>
+    <div class="acoes">
+      <button class="btn sec verApoios" type="button">Ver apoiadores</button>
+      <a class="btn leve" href="/api/admin/campanhas/${c.id}/apoios.csv">Exportar CSV</a>
+      <button class="btn leve alternar" type="button" data-ativa="${c.ativa}">${c.ativa ? 'Encerrar' : 'Reabrir'}</button>
+    </div>
+    <div class="tabela-wrap apoiadores" hidden></div>
+  </article>`).join('') : '<div class="card vazio">Nenhum abaixo-assinado ainda. Crie o primeiro acima.</div>';
+}
+$('#novaCamp').addEventListener('submit', async e => {
+  e.preventDefault(); $('#cErro').hidden = true;
+  try {
+    await api('/api/admin/campanhas', { method: 'POST', body: JSON.stringify({ titulo: $('#cTitulo').value, descricao: $('#cDesc').value, meta: $('#cMeta').value }) });
+    $('#cTitulo').value = ''; $('#cDesc').value = ''; toast('Abaixo-assinado publicado'); carregarCampanhas();
+  } catch (err) { $('#cErro').textContent = err.message; $('#cErro').hidden = false; }
+});
+$('#camps').addEventListener('click', async e => {
+  const art = e.target.closest('.campanha'); if (!art) return;
+  if (e.target.closest('.alternar')) {
+    const ativa = e.target.dataset.ativa === '1';
+    await api('/api/admin/campanhas/' + art.dataset.id, { method: 'PATCH', body: JSON.stringify({ ativa: !ativa }) });
+    toast(ativa ? 'Encerrado' : 'Reaberto'); carregarCampanhas();
+  }
+  if (e.target.closest('.verApoios')) {
+    const box = art.querySelector('.apoiadores');
+    if (!box.hidden) { box.hidden = true; return; }
+    const rows = await api(`/api/admin/campanhas/${art.dataset.id}/apoios`);
+    box.innerHTML = rows.length ? `<table><thead><tr><th>Nome</th><th>Telefone</th><th>Bairro</th><th>Data</th></tr></thead><tbody>${rows.map(r =>
+      `<tr><td>${esc(r.nome)}</td><td>${esc(fmtTel(r.telefone))}</td><td>${esc(r.bairro)}</td><td>${fmt(r.criado_em)}</td></tr>`).join('')}</tbody></table>` : '<div class="vazio">Ainda sem apoios.</div>';
+    box.hidden = false;
+  }
+});
+init();
+</script>
+</body>
+</html>

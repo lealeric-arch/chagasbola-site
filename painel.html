@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<script src="/shim.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Painel do gabinete — Fala, Chagas!</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d2158">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="topo">
+  <div class="wrap largo">
+    <a class="marca" href="/painel">
+      <div class="selo">CB</div>
+      <div>
+        <div class="eyebrow">Painel do gabinete</div>
+        <h1>Gabinete digital</h1>
+        <div class="lema">Vereador Chagas Bola</div>
+      </div>
+    </a>
+    <nav id="navAuth" hidden>
+      <a href="/" target="_blank">Formulário público</a>
+      <a href="/api/admin/export.csv">Exportar CSV</a>
+      <a href="#" id="sair">Sair</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap largo">
+  <!-- Login -->
+  <form id="login" class="card login" hidden>
+    <h2>Acesso restrito</h2>
+    <p style="color:var(--muted)">Somente a equipe do gabinete.</p>
+    <div class="campo"><label for="autor">Seu nome (aparece no histórico)</label><input id="autor" placeholder="Ex.: Ana — assessoria"></div>
+    <div class="campo"><label for="senha">Senha do painel</label><input id="senha" type="password" autocomplete="current-password" required></div>
+    <div id="loginErro" class="erro" hidden></div>
+    <button class="btn block" type="submit">Entrar</button>
+  </form>
+
+  <!-- Painel -->
+  <div id="painel" class="painel-grid" hidden>
+    <nav class="abas" aria-label="Seções do painel">
+      <a class="ativa" href="/painel" aria-current="page">Demandas</a>
+      <a href="/participacao#mensagem">Mensagens</a>
+      <a href="/participacao#sugestao_lei">Sugestões de lei</a>
+      <a href="/participacao#agenda">Agenda</a>
+      <a href="/participacao#campanhas">Abaixo-assinados</a>
+    </nav>
+    <div class="kpis" id="kpis"></div>
+    <div class="graficos">
+      <div class="card"><h3>Por bairro</h3><div class="barras" id="gBairro"></div></div>
+      <div class="card"><h3>Por tipo</h3><div class="barras" id="gCat"></div></div>
+      <div class="card"><h3>Por status</h3><div class="barras" id="gStatus"></div></div>
+    </div>
+
+    <div class="card">
+      <div class="filtros">
+        <input type="search" id="fQ" placeholder="Buscar por protocolo, nome, endereço, telefone…">
+        <select id="fStatus"><option value="">Todos os status</option></select>
+        <select id="fBairro"><option value="">Todos os bairros</option></select>
+        <select id="fCat"><option value="">Todos os tipos</option></select>
+        <select id="fPri"><option value="">Toda prioridade</option></select>
+        <button class="btn leve" id="fLimpar" type="button">Limpar</button>
+      </div>
+      <div class="tabela-wrap" style="margin-top:14px">
+        <table>
+          <thead><tr><th>Protocolo</th><th>Recebida</th><th>Status</th><th>Prior.</th><th>Tipo</th><th>Bairro / endereço</th><th>Cidadão</th><th>Resp.</th></tr></thead>
+          <tbody id="lista"></tbody>
+        </table>
+        <div class="vazio" id="vazio" hidden>Nenhuma demanda encontrada com esses filtros.</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Gaveta de detalhe -->
+<div class="gaveta-fundo" id="fundo"></div>
+<aside class="gaveta" id="gaveta" aria-label="Detalhe da demanda">
+  <div class="cab">
+    <div><h2 id="dProto"></h2><div style="margin-top:4px"><span class="chip" id="dStatus"></span> <span class="chip" id="dPri"></span></div></div>
+    <button class="btn leve fechar" id="fechar" type="button">Fechar</button>
+  </div>
+  <dl class="dl">
+    <dt>Recebida</dt><dd id="dData"></dd>
+    <dt>Tipo</dt><dd id="dCat"></dd>
+    <dt>Bairro</dt><dd id="dBairro"></dd>
+    <dt>Endereço</dt><dd id="dEnd"></dd>
+    <dt>Cidadão</dt><dd id="dNome"></dd>
+    <dt>Contato</dt><dd id="dTel"></dd>
+    <dt>E-mail</dt><dd id="dEmail"></dd>
+    <dt>Mapa</dt><dd id="dMapa"></dd>
+  </dl>
+  <h3>Relato</h3>
+  <div class="descricao" id="dDesc"></div>
+  <img class="foto" id="dFoto" alt="Foto enviada pelo cidadão" hidden>
+
+  <h3 style="margin-top:20px">Tratamento</h3>
+  <div class="linha2" style="margin-top:8px">
+    <div class="campo"><label for="eStatus">Status</label><select id="eStatus"></select></div>
+    <div class="campo"><label for="ePri">Prioridade</label><select id="ePri"></select></div>
+    <div class="campo"><label for="eResp">Responsável no gabinete</label><input id="eResp" placeholder="Nome do assessor"></div>
+    <div class="campo"><label for="eOrgao">Órgão encaminhado</label><input id="eOrgao" list="orgaos" placeholder="Ex.: Rioluz"><datalist id="orgaos"></datalist></div>
+  </div>
+  <div class="campo"><label for="eNota">Anotação ou resposta</label><textarea id="eNota" style="min-height:90px" placeholder="Registre contato feito, ofício enviado, resposta do órgão…"></textarea>
+    <label class="check"><input type="checkbox" id="eNotaPub"> Visível para o cidadão na consulta do protocolo</label></div>
+  <div class="acoes">
+    <button class="btn" id="salvar" type="button">Salvar</button>
+    <a class="btn zap" id="zapCidadao" target="_blank" rel="noopener">WhatsApp do cidadão</a>
+    <button class="btn leve" id="excluir" type="button">Excluir</button>
+  </div>
+
+  <h3 style="margin-top:22px">Histórico</h3>
+  <ul class="timeline hist" id="dHist"></ul>
+</aside>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = iso => new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+let cfg, atual = null;
+const catNome = id => cfg.categorias.find(c => c.id === id)?.nome || id;
+const chip = (s, cls = '') => `<span class="chip ${cls}" data-s="${esc(s)}">${esc(s)}</span>`;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 2200); }
+async function api(url, opt = {}) {
+  const r = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...opt });
+  if (r.status === 401) { mostrarLogin(); throw new Error('Sessão expirada'); }
+  const j = await r.json(); if (!r.ok) throw new Error(j.erro || 'Erro'); return j;
+}
+
+function mostrarLogin() { $('#login').hidden = false; $('#painel').hidden = true; $('#navAuth').hidden = true; }
+function mostrarPainel() { $('#login').hidden = true; $('#painel').hidden = false; $('#navAuth').hidden = false; carregar(); }
+
+async function init() {
+  cfg = await (await fetch('/api/config')).json();
+  const opts = (arr, f = x => x) => arr.map(x => `<option value="${esc(f(x).v ?? f(x))}">${esc(f(x).t ?? f(x))}</option>`).join('');
+  $('#fStatus').innerHTML += opts(cfg.status); $('#eStatus').innerHTML = opts(cfg.status);
+  $('#fBairro').innerHTML += opts(cfg.bairros);
+  $('#fCat').innerHTML += opts(cfg.categorias, c => ({ v: c.id, t: c.nome }));
+  $('#fPri').innerHTML += opts(cfg.prioridades); $('#ePri').innerHTML = opts(cfg.prioridades);
+  $('#orgaos').innerHTML = [...new Set(cfg.categorias.map(c => c.orgao).filter(Boolean).flatMap(o => o.split(' / ')))].map(o => `<option value="${esc(o)}">`).join('');
+  $('#autor').value = localStorage.getItem('cb_autor') || '';
+  const me = await (await fetch('/api/me')).json();
+  me.autenticado ? mostrarPainel() : mostrarLogin();
+}
+
+$('#login').addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    localStorage.setItem('cb_autor', $('#autor').value.trim());
+    await api('/api/login', { method: 'POST', body: JSON.stringify({ senha: $('#senha').value }) });
+    $('#senha').value = ''; mostrarPainel();
+  } catch (err) { $('#loginErro').textContent = err.message; $('#loginErro').hidden = false; }
+});
+$('#sair').addEventListener('click', async e => { e.preventDefault(); await fetch('/api/logout', { method: 'POST' }); mostrarLogin(); });
+
+async function carregar() {
+  const s = await api('/api/admin/stats');
+  $('#kpis').innerHTML = [
+    ['Total', s.total], ['Em aberto', s.abertas], ['Últimos 30 dias', s.ultimos30],
+    ['Resolvidas', s.porStatus.find(x => x.status === 'Resolvida')?.n || 0]
+  ].map(([l, n]) => `<div class="kpi"><div class="n">${n}</div><div class="l">${l}</div></div>`).join('');
+  const barras = (el, rows, label) => {
+    const max = Math.max(1, ...rows.map(r => r.n));
+    el.innerHTML = rows.length ? rows.map(r => `<div class="barra"><span class="l" title="${esc(label(r))}">${esc(label(r))}</span><span class="t"><i style="width:${r.n / max * 100}%"></i></span><span class="n">${r.n}</span></div>`).join('') : '<div class="vazio">Sem dados ainda</div>';
+  };
+  barras($('#gBairro'), s.porBairro, r => r.bairro);
+  barras($('#gCat'), s.porCategoria, r => catNome(r.categoria));
+  barras($('#gStatus'), s.porStatus, r => r.status);
+  listar();
+}
+
+async function listar() {
+  const p = new URLSearchParams();
+  if ($('#fQ').value) p.set('q', $('#fQ').value);
+  if ($('#fStatus').value) p.set('status', $('#fStatus').value);
+  if ($('#fBairro').value) p.set('bairro', $('#fBairro').value);
+  if ($('#fCat').value) p.set('categoria', $('#fCat').value);
+  if ($('#fPri').value) p.set('prioridade', $('#fPri').value);
+  const rows = await api('/api/admin/demandas?' + p);
+  $('#vazio').hidden = rows.length > 0;
+  $('#lista').innerHTML = rows.map(r => `<tr data-id="${r.id}">
+    <td class="proto">${esc(r.protocolo)}${r.tem_foto ? ' 📷' : ''}</td>
+    <td style="white-space:nowrap">${fmt(r.criado_em)}</td>
+    <td>${chip(r.status)}</td>
+    <td>${chip(r.prioridade, 'pri-' + r.prioridade)}</td>
+    <td>${esc(catNome(r.categoria))}</td>
+    <td><strong>${esc(r.bairro)}</strong><span class="resumo">${esc(r.endereco)}</span></td>
+    <td>${esc(r.nome)}</td>
+    <td>${esc(r.responsavel || '—')}</td></tr>`).join('');
+}
+let deb; $('#fQ').addEventListener('input', () => { clearTimeout(deb); deb = setTimeout(listar, 300); });
+['#fStatus', '#fBairro', '#fCat', '#fPri'].forEach(s => $(s).addEventListener('change', listar));
+$('#fLimpar').addEventListener('click', () => { ['#fQ', '#fStatus', '#fBairro', '#fCat', '#fPri'].forEach(s => $(s).value = ''); listar(); });
+$('#lista').addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (tr) abrir(+tr.dataset.id); });
+
+async function abrir(id) {
+  const d = await api('/api/admin/demandas/' + id); atual = d;
+  $('#dProto').textContent = d.protocolo;
+  $('#dStatus').outerHTML = chip(d.status).replace('<span', '<span id="dStatus"');
+  $('#dPri').outerHTML = chip(d.prioridade, 'pri-' + d.prioridade).replace('<span', '<span id="dPri"');
+  $('#dData').textContent = fmt(d.criado_em); $('#dCat').textContent = catNome(d.categoria);
+  $('#dBairro').textContent = d.bairro; $('#dEnd').textContent = d.endereco;
+  $('#dNome').textContent = d.nome; $('#dEmail').textContent = d.email || '—';
+  const tel = d.telefone.replace(/^(\d{2})(\d{4,5})(\d{4})$/, '($1) $2-$3');
+  $('#dTel').innerHTML = `<a href="tel:+55${d.telefone}">${esc(tel)}</a>`;
+  $('#dMapa').innerHTML = d.lat ? `<a href="https://www.google.com/maps?q=${d.lat},${d.lng}" target="_blank" rel="noopener">Abrir no Google Maps</a>` : `<a href="https://www.google.com/maps/search/${encodeURIComponent(d.endereco + ', ' + d.bairro + ', Rio de Janeiro')}" target="_blank" rel="noopener">Buscar endereço no mapa</a>`;
+  $('#dDesc').textContent = d.descricao;
+  const foto = $('#dFoto'); if (d.foto) { foto.src = d.foto.startsWith('data:') ? d.foto : '/fotos/' + d.foto; foto.hidden = false; } else foto.hidden = true;
+  $('#eStatus').value = d.status; $('#ePri').value = d.prioridade; $('#eResp').value = d.responsavel || '';
+  $('#eOrgao').value = d.orgao_encaminhado || (cfg.categorias.find(c => c.id === d.categoria)?.orgao || '');
+  $('#eNota').value = ''; $('#eNotaPub').checked = false;
+  $('#zapCidadao').href = `https://wa.me/55${d.telefone}?text=${encodeURIComponent(`Olá, ${d.nome.split(' ')[0]}! Aqui é do gabinete do vereador Chagas Bola, sobre a sua demanda ${d.protocolo}.`)}`;
+  $('#dHist').innerHTML = d.historico.map(h => `<li class="${h.publico ? '' : 'interno'}"><div class="data">${fmt(h.data)} · <span class="autor">${esc(h.autor)}</span>${h.publico ? '' : '<span class="tag">interno</span>'}</div><div>${esc(h.texto)}</div></li>`).join('');
+  $('#gaveta').classList.add('aberta'); $('#fundo').classList.add('aberta');
+}
+function fecharGaveta() { $('#gaveta').classList.remove('aberta'); $('#fundo').classList.remove('aberta'); atual = null; }
+$('#fechar').addEventListener('click', fecharGaveta); $('#fundo').addEventListener('click', fecharGaveta);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharGaveta(); });
+
+$('#salvar').addEventListener('click', async () => {
+  if (!atual) return;
+  const body = {
+    autor: localStorage.getItem('cb_autor') || 'Gabinete',
+    status: $('#eStatus').value, prioridade: $('#ePri').value,
+    responsavel: $('#eResp').value, orgao_encaminhado: $('#eOrgao').value,
+    nota: $('#eNota').value.trim(), nota_publica: $('#eNotaPub').checked
+  };
+  await api('/api/admin/demandas/' + atual.id, { method: 'PATCH', body: JSON.stringify(body) });
+  toast('Salvo'); await carregar(); abrir(atual.id);
+});
+let confirmaExcluir = false;
+$('#excluir').addEventListener('click', async () => {
+  if (!atual) return;
+  if (!confirmaExcluir) { confirmaExcluir = true; $('#excluir').textContent = 'Confirmar exclusão'; setTimeout(() => { confirmaExcluir = false; $('#excluir').textContent = 'Excluir'; }, 4000); return; }
+  await api('/api/admin/demandas/' + atual.id, { method: 'DELETE' });
+  confirmaExcluir = false; $('#excluir').textContent = 'Excluir'; fecharGaveta(); toast('Demanda excluída'); carregar();
+});
+init();
+</script>
+</body>
+</html>

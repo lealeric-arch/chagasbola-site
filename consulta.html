@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<script src="/shim.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Consultar protocolo — Fala, Chagas!</title>
+<meta name="theme-color" content="#0d2158">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="topo">
+  <div class="wrap">
+    <a class="marca" href="/">
+      <div class="selo">CB</div>
+      <div>
+        <div class="eyebrow">Gabinete do vereador</div>
+        <h1>Chagas Bola</h1>
+        <div class="lema">Lutando pela Ordem do Rio</div>
+      </div>
+    </a>
+    <nav>
+      <a href="/">Início</a>
+      <a href="/consulta" class="ativo">Consultar protocolo</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="intro">
+    <h2>Acompanhe seu protocolo</h2>
+    <p>Digite o número de protocolo que você recebeu ao enviar sua demanda, mensagem, sugestão de lei ou pedido de encontro.</p>
+  </div>
+  <form id="form" class="card">
+    <div class="campo">
+      <label for="protocolo">Número do protocolo</label>
+      <input id="protocolo" placeholder="CB-2026-00001" autocomplete="off" required style="text-transform:uppercase">
+    </div>
+    <div id="erro" class="erro" hidden></div>
+    <button class="btn block" type="submit">Consultar</button>
+  </form>
+
+  <section id="res" class="card" hidden style="margin-top:16px">
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+      <h2 id="rProto"></h2>
+      <span class="chip" id="rStatus"></span>
+    </div>
+    <dl class="dl">
+      <dt>Tipo</dt><dd id="rCat"></dd>
+      <dt>Bairro</dt><dd id="rBairro"></dd>
+      <dt>Recebida em</dt><dd id="rData"></dd>
+      <dt id="rOrgaoL">Encaminhada a</dt><dd id="rOrgao"></dd>
+    </dl>
+    <h3>Andamento</h3>
+    <ul class="timeline" id="rHist"></ul>
+  </section>
+  <p class="rodape">Canal oficial de atendimento à população · Gabinete do vereador Chagas Bola (PL)</p>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const fmt = iso => new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+async function consultar(p) {
+  const erro = $('#erro'); erro.hidden = true; $('#res').hidden = true;
+  const r = await fetch('/api/protocolo/' + encodeURIComponent(p.trim().toUpperCase()));
+  const j = await r.json();
+  if (!r.ok) { erro.textContent = j.erro; erro.hidden = false; return; }
+  const d = j.demanda;
+  $('#rProto').textContent = d.protocolo;
+  $('#rStatus').textContent = d.status; $('#rStatus').dataset.s = d.status; $('#rStatus').className = 'chip';
+  $('#rCat').textContent = d.categoria_nome; $('#rBairro').textContent = d.bairro;
+  $('#rData').textContent = fmt(d.criado_em); $('#rOrgao').textContent = d.orgao_encaminhado || 'Em análise pelo gabinete'; $('#rOrgao').hidden = $('#rOrgaoL').hidden = !!d.canal;
+  $('#rHist').innerHTML = j.historico.map(h => `<li><div class="data">${fmt(h.data)}</div><div>${h.texto.replace(/</g,'&lt;')}</div></li>`).join('');
+  $('#res').hidden = false;
+}
+$('#form').addEventListener('submit', e => { e.preventDefault(); consultar($('#protocolo').value); });
+const q = new URLSearchParams(location.search).get('p');
+if (q) { $('#protocolo').value = q; consultar(q); }
+</script>
+</body>
+</html>
